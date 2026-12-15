@@ -140,6 +140,10 @@ class EntityCsvExporter:
                 pbar.update()
                 if self.limit is not None and cnt >= self.limit:
                     break
+            # max_hint is only an estimate of how many entities the dump holds, so once
+            # the file is done, set the total to the real count and let the bar end at 100%
+            pbar.total = pbar.n
+            pbar.refresh()
 
         if not self.dry_run:
             self.clean_ops(operations)

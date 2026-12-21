@@ -16,7 +16,7 @@ FIXTURE = pathlib.Path(__file__).absolute().parent / "fixtures" / "discogs_20260
 class RecordingTqdm(exporter.tqdm):
     """tqdm that remembers where the bar stood when it was closed."""
 
-    bars = [] # noqa: RUF012- we're okay changing this class variable
+    bars = []  # noqa: RUF012  - we're okay changing this class variable
 
     def close(self):
         if not getattr(self, "_recorded", False):  # tqdm can call close() more than once

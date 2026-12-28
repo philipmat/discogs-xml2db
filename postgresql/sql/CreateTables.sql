@@ -127,14 +127,16 @@ CREATE TABLE release (
 CREATE TABLE release_artist (
     id              SERIAL,
     release_id      integer NOT NULL,
-    artist_id       integer NOT NULL,
+    artist_id       integer,
     artist_name     text,
     extra           integer NOT NULL,
     anv             text,
     position        integer,
     join_string     text,
     role            text,
-    tracks          text
+    tracks          text,
+    -- Unlinked extra credits in Discogs dumps have a name but no artist ID.
+    CHECK (artist_id IS NOT NULL OR extra = 1)
 );
 
 CREATE TABLE release_label (

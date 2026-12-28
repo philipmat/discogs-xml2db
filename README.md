@@ -53,25 +53,33 @@ might work with earlier versions, but no guarantees.
 Importing to some databases may require additional dependencies,
 see the documentation for your target database below.
 
-It's best that a [Python virtual environment](https://docs.python.org/3/library/venv.html)
-is created to install the required modules in a safe
-location, which does not require elevated security permissions:
+From the repository root, choose one of the following ways to set up an isolated environment.
+
+#### With uv (recommended)
+
+[uv](https://docs.astral.sh/uv/getting-started/installation/) can install Python if needed.
+Choose a version with `--python`. The example uses Python 3.12. The `--seed` flag includes
+pip for the database-specific install commands below.
 
 ```sh
-# Create a virtual environment and activate it
-$ python3 -m venv .discogsenv
-
-# Activate virtual environment
-# On Linux/macOS:
-$ source .discogsenv/bin/activate
-# on Windows, in Powershell
-$ .discogsenv\Scripts\Activate.ps1
-
-# Install requirements:
-(.discogsenv) $ pip3 install -r requirements.txt
+uv venv --python 3.12 --seed .discogsenv
+source .discogsenv/bin/activate
+uv pip install -r requirements.txt
 ```
 
-Installation instruction for other platforms can be found in the [pip documentation](https://pip.pypa.io/en/stable/installing/).
+#### With Python and pip
+
+If you already have Python installed, use the standard library's `venv` module.
+
+```sh
+python3 -m venv .discogsenv
+source .discogsenv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+For either method, replace the `source` command with `.\.discogsenv\Scripts\Activate.ps1`
+in Windows PowerShell. On Windows, use `py` in place of `python3` if needed.
+Keep the environment active for the following steps. Run `python run.py --help` to check the installation.
 
 ### Downloading discogs dumps
 
@@ -213,7 +221,7 @@ $ sudo apt-get install libpq-dev
 
 # install the PostgreSQL package for python
 # ensure the virtual environment has been activated
-(.discogsenv) $ pip3 install -r postgresql/requirements.txt
+(.discogsenv) $ python -m pip install -r postgresql/requirements.txt
 
 # Configure PostgreSQL username, password, database, ...
 $ nano postgresql/postgresql.conf

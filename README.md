@@ -86,7 +86,11 @@ Keep the environment active for the following steps. Run `python run.py --help` 
 Download the latest dump files from discogs manually from [discogs](https://data.discogs.com/)
 or run `get_latest_dumps.sh`.
 
-To check the files' integrity, download the appropriate checksum file from
+The script verifies each selected file against the matching Discogs SHA-256 checksum
+using `sha256sum` or `shasum`. It exits with an error if verification fails.
+Run `get_latest_dumps.sh --test` to preview the downloads without fetching checksums or dumps.
+
+For manual downloads, get the appropriate checksum file from
 [https://data.discogs.com/](https://data.discogs.com/),
 place it in the same directory as the dumps and compare the checksums.
 

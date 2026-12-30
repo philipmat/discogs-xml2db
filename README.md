@@ -139,6 +139,11 @@ There are two run modes:
 - `--apicounts`: Makes the progress report more accurate by getting total amounts from Discogs API.
 - `--output` : the folder where to store the csv files; default it current directory
 
+The Python artist export also writes `artist_group.csv` (`artist_group.csv.bz2` with `--bz2`), with columns
+`artist_id`, `group_id`, and `group_name`. Only group names with a nonempty name and an integer ID are exported as
+relationships; entries that lack a usable ID or name are skipped. The existing `group_member.csv` export and database
+import scripts are unchanged.
+
 The exporter provides progress information in real time:
 
 ```text

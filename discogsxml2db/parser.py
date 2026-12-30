@@ -1,4 +1,6 @@
+from collections.abc import Iterator
 from itertools import zip_longest
+from typing import NamedTuple
 
 from lxml import etree
 
@@ -33,6 +35,11 @@ class ImageInfo:
 
 class Artist:
     pass
+
+
+class ArtistGroup(NamedTuple):
+    id: int
+    name: str
 
 
 class Master:
@@ -114,6 +121,18 @@ class DiscogsArtistParser(DiscogsDumpEntityParser):
             if child.tag == "name":
                 yield int(child.get("id")), child.text.strip()
 
+    def element_groups(self, element: etree._Element) -> Iterator[ArtistGroup]:
+        for child in element.iterchildren("name"):
+            name = gettext_stripped(child)
+            group_id = child.get("id")
+            if not name or group_id is None:
+                continue
+            try:
+                identifier = int(group_id)
+            except ValueError:
+                continue
+            yield ArtistGroup(identifier, name)
+
     def build_entity(self, entity_id, element):
         artist = Artist()
         artist.id = entity_id
@@ -124,10 +143,12 @@ class DiscogsArtistParser(DiscogsDumpEntityParser):
 
             # <aliases><name>some name</name>...
             # <namevariations><name>some name</name>...
-            # <groups><name>some name</name>...
             # <urls><url>http://www.joshwink.com/</url>...
-            elif t in ("aliases", "namevariations", "groups", "urls"):
+            elif t in ("aliases", "namevariations", "urls"):
                 setattr(artist, t, list(self.children_text(e)))
+            elif t == "groups":
+                artist.groups = list(self.children_text(e))
+                artist.group_entries = list(self.element_groups(e))
             elif t in ("images",):
                 setattr(artist, t, list(self.element_attributes(e, ImageInfo)))
             elif t == "members":

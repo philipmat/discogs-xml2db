@@ -140,9 +140,12 @@ There are two run modes:
 - `--output` : the folder where to store the csv files; default it current directory
 
 The Python artist export also writes `artist_group.csv` (`artist_group.csv.bz2` with `--bz2`), with columns
-`artist_id`, `group_id`, and `group_name`. Only group names with a nonempty name and an integer ID are exported as
-relationships; entries that lack a usable ID or name are skipped. The existing `group_member.csv` export and database
-import scripts are unchanged.
+`artist_id`, `group_id`, and `group_name`. Only entries with a nonempty name and an integer ID are exported as
+relationships; entries that lack a usable ID or name are skipped. The existing `group_member.csv` export is unchanged.
+
+For an existing database, run just the `CREATE TABLE artist_group` statement from your database's
+`CreateTables.sql` before importing the new CSV files. For fresh databases, the setup steps below
+already create the table. A group ID may refer to an artist outside a partial dump.
 
 The exporter provides progress information in real time:
 

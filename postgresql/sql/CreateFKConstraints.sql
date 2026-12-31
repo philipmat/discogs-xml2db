@@ -3,6 +3,7 @@ ALTER TABLE artist_url ADD CONSTRAINT artist_url_fk_artist FOREIGN KEY (artist_i
 ALTER TABLE artist_namevariation ADD CONSTRAINT artist_namevariation_fk_artist FOREIGN KEY (artist_id) REFERENCES artist(id);
 ALTER TABLE artist_alias ADD CONSTRAINT artist_alias_fk_artist FOREIGN KEY (artist_id) REFERENCES artist(id);
 ALTER TABLE artist_alias ADD CONSTRAINT artist_alias_fk_alias_artist FOREIGN KEY (alias_artist_id) REFERENCES artist(id);
+ALTER TABLE artist_group ADD CONSTRAINT artist_group_fk_artist FOREIGN KEY (artist_id) REFERENCES artist(id);
 ALTER TABLE group_member ADD CONSTRAINT group_member_fk_group FOREIGN KEY (group_artist_id) REFERENCES artist(id);
 
 

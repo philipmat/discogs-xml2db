@@ -33,6 +33,12 @@ CREATE TABLE `artist_image` (
     height          integer
 ) ENGINE=MyISAM;
 
+CREATE TABLE `artist_group` (
+    artist_id           integer NOT NULL,
+    group_id            integer NOT NULL,
+    group_name          text NOT NULL
+) ENGINE=MyISAM;
+
 CREATE TABLE `group_member` (
     group_artist_id     integer NOT NULL,
     member_artist_id    integer NOT NULL,

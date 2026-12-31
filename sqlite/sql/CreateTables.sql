@@ -33,6 +33,12 @@ CREATE TABLE artist_image (
     height          INTEGER
 );
 
+CREATE TABLE artist_group (
+    artist_id           INTEGER NOT NULL,
+    group_id            INTEGER NOT NULL,
+    group_name          TEXT NOT NULL
+);
+
 CREATE TABLE group_member (
     group_artist_id     INTEGER NOT NULL,
     member_artist_id    INTEGER NOT NULL,

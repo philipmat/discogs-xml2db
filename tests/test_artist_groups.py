@@ -1,6 +1,10 @@
 import bz2
 import csv
 import io
+import sqlite3
+import subprocess
+import sys
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -120,3 +124,25 @@ def test_artist_dry_run_writes_no_files(source_file: Path, tmp_path: Path) -> No
     output = tmp_path / "dry-run"
     assert ArtistExporter(str(source_file), str(output), bz2=False, dry_run=True).export() == 4
     assert not output.exists()
+
+
+@pytest.mark.parametrize("compressed", [False, True])
+def test_artist_group_batch_import(source_file: Path, tmp_path: Path, compressed: bool) -> None:
+    root = Path(__file__).resolve().parents[1] / "sqlite"
+    output = tmp_path / "output"
+    database = tmp_path / "artists.sqlite"
+    ArtistExporter(str(source_file), str(output), bz2=compressed).export()
+    with closing(sqlite3.connect(database)) as db:
+        db.executescript((root / "sql/CreateTables.sql").read_text(encoding="utf-8"))
+
+    subprocess.run(
+        [sys.executable, str(root / "importcsv.py"), f"--db={database}", *sorted(output.glob("*.csv*"))],
+        check=True,
+    )
+
+    with closing(sqlite3.connect(database)) as db:
+        db.executescript((root / "sql/CreateIndexes.sql").read_text(encoding="utf-8"))
+        rows = db.execute("SELECT artist_id, group_id, group_name FROM artist_group ORDER BY artist_id, group_id")
+        assert rows.fetchall() == [(int(artist), int(group), name) for artist, group, name in GROUP_ROWS]
+        # A missing artist_group table used to interrupt the batch before group_member.csv.
+        assert db.execute("SELECT * FROM group_member").fetchall() == [(101, 701, "Fixture Member")]

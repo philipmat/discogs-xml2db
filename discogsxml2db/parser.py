@@ -268,7 +268,10 @@ class DiscogsReleaseParser(DiscogsDumpEntityParser):
             for e in child.iterchildren():
                 t = e.tag
                 if t in ("id",):
-                    setattr(artist, t, int(e.text))
+                    # unlinked credits have a name, but a missing or empty id
+                    artist_id = gettext_stripped(e)
+                    if artist_id:
+                        setattr(artist, t, int(artist_id))
 
                 elif t in ("name", "anv", "join", "role", "tracks"):
                     setattr(artist, t, gettext_stripped(e))

@@ -72,6 +72,28 @@ public class ObjectDeserializationTests
             });
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("<id/>")]
+    [InlineData("<id></id>")]
+    public void Release_Export_UnlinkedExtraCredits_HaveEmptyArtistId(string id)
+    {
+        // Given
+        string credit = $"<extraartists><artist>{id}<name>Unlinked</name><role>Written-By</role></artist></extraartists>";
+        string xml = $"<release id=\"1\">{credit}<tracklist><track><title>T</title>{credit}</track></tracklist></release>";
+        using XmlReader reader = XmlReader.Create(new StringReader(xml));
+        reader.MoveToContent();
+        Release release = new();
+
+        // When
+        release.Populate(reader);
+        Dictionary<string, string> rows = release.Export().ToDictionary(r => r.StreamName, r => r.RowValues.ToCsv());
+
+        // Then
+        rows["release_artist"].Should().Be("1,,Unlinked,1,,1,,Written-By,");
+        rows["release_track_artist"].Should().Be("1,1,1.1,,Unlinked,1,,1,,Written-By,");
+    }
+
     [Fact]
     public void Artist_Export_Groups_SkipsEntriesWithoutUsableIdOrName()
     {

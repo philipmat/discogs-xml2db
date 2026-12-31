@@ -12,6 +12,7 @@ public interface IExportable
     /// * artist_alias - aliases for an artist
     /// * artist_namevariation - variations of an artist's name
     /// * artist_url - all urls for an artist
+    /// * artist_group - groups an artist is a member of
     /// * group_member - members of a group, if an artist is a group
     /// * artist_image - images for an artist.
     ///

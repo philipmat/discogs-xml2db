@@ -72,6 +72,46 @@ public class ObjectDeserializationTests
             });
     }
 
+    [Fact]
+    public void Artist_Export_Groups_SkipsEntriesWithoutUsableIdOrName()
+    {
+        // Given
+        const string xml = """
+            <artist>
+                <id>101</id><name>Artist</name>
+                <groups>
+                    <name id="202">  示例, "Group" &amp; Friends  </name>
+                    <name id="203">Same Name</name>
+                    <name id="204">Same Name</name>
+                    <name>No Id</name>
+                    <name id="">Empty Id</name>
+                    <name id="not-an-id">Invalid Id</name>
+                    <name id="205">  </name>
+                    <name id="206"/>
+                </groups>
+            </artist>
+            """;
+        Artist artist = new();
+        using XmlReader reader = XmlReader.Create(new StringReader(xml));
+        reader.MoveToContent();
+        artist.Populate(reader);
+
+        // When
+        List<string[]> rows = artist.Export()
+            .Where(r => r.StreamName == "artist_group")
+            .Select(r => r.RowValues)
+            .ToList();
+
+        // Then
+        string[][] expected =
+        [
+            ["101", "202", "示例, \"Group\" & Friends"],
+            ["101", "203", "Same Name"],
+            ["101", "204", "Same Name"],
+        ];
+        rows.Should().BeEquivalentTo(expected, options => options.WithStrictOrdering());
+    }
+
     [Theory]
     [InlineData("<artist><name></name><id>66827</id></artist>")]
     [InlineData("<artist><id>66827</id><name></name></artist>")]

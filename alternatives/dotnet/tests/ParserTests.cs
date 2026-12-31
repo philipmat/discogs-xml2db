@@ -19,6 +19,7 @@ public class ParserTests
             ["artist_image"] = 530,
             ["artist_namevariation"] = 893,
             ["artist_url"] = 460,
+            ["artist_group"] = 308,
             ["group_member"] = 218,
         },
         ["masters"] = new Dictionary<string, int>

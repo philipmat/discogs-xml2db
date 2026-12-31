@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace discogs;
 
 [XmlType("artist")]
@@ -9,6 +11,7 @@ public class Artist : IExportable
         { "artist_alias", "artist_id alias_name".Split(" ") },
         { "artist_namevariation", "artist_id name".Split(" ") },
         { "artist_url", "artist_id url".Split(" ") },
+        { "artist_group", "artist_id group_id group_name".Split(" ") },
         { "group_member", "group_artist_id member_artist_id member_name".Split(" ") },
         { "artist_image", "artist_id type width height".Split(" ") },
     };
@@ -47,7 +50,6 @@ public class Artist : IExportable
     [XmlArrayItem("name")]
     public Name[] Aliases { get; set; }
 
-    // groups are not parsed in the python version
     [XmlArray("groups")]
     [XmlArrayItem("name")]
     public Name[] Groups { get; set; }
@@ -70,6 +72,19 @@ public class Artist : IExportable
         foreach (string u in (Urls ?? []))
         {
             yield return ("artist_url", [Id, u]);
+        }
+
+        foreach (Name g in (Groups ?? []))
+        {
+            // a relationship needs both a usable group id and a name
+            string groupName = g.Value?.Trim();
+            if (string.IsNullOrEmpty(groupName)
+                || !int.TryParse(g.Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out int groupId))
+            {
+                continue;
+            }
+
+            yield return ("artist_group", [Id, groupId.ToString(CultureInfo.InvariantCulture), groupName]);
         }
 
         foreach (Name m in (Members ?? []))

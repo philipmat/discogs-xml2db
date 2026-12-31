@@ -6,6 +6,7 @@ ALTER TABLE artist_alias DROP FOREIGN KEY artist_alias__artist_fk;
 ALTER TABLE artist_image DROP FOREIGN KEY artist_image__artist_fk;
 ALTER TABLE artist_namevariation DROP FOREIGN KEY artist_namevariation__artist_fk;
 ALTER TABLE artist_url DROP FOREIGN KEY artist_url__artist_fk;
+ALTER TABLE artist_group DROP FOREIGN KEY artist_group__artist_fk;
 ALTER TABLE group_member DROP FOREIGN KEY group_member__artist_fk;
 ALTER TABLE release_artist DROP FOREIGN KEY release_artist_artist_fk;
 ALTER TABLE master_artist DROP FOREIGN KEY master_artist_artist_fk;

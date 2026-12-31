@@ -4,6 +4,7 @@ TRUNCATE TABLE artist_url;
 TRUNCATE TABLE artist_namevariation;
 TRUNCATE TABLE artist_alias;
 TRUNCATE TABLE artist_image;
+TRUNCATE TABLE artist_group;
 TRUNCATE TABLE group_member;
 
 --- labels

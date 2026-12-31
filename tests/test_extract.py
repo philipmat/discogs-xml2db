@@ -27,6 +27,7 @@ class TestExtraction:
             "artist_image.csv": 530,
             "artist_namevariation.csv": 893,
             "artist_url.csv": 460,
+            "artist_group.csv": 308,
             "group_member.csv": 218,
         },
         "master": {

@@ -60,28 +60,16 @@ def read_rows(directory: Path, table: str, compressed: bool = False) -> list[lis
         return list(csv.reader(stream))
 
 
-def test_parse_groups_preserves_legacy_text_and_keeps_ids() -> None:
+def test_parse_groups_keeps_ids_and_skips_unusable_entries() -> None:
     one, two, empty, absent = DiscogsArtistParser().parse(io.BytesIO(ARTISTS_XML))
     assert one.groups == [
-        '示例, "Group" & Friends',
-        "Same Fixture Group",
-        "Same Fixture Group",
-        "Legacy Group Without ID",
-        "Legacy Group With Invalid ID",
-        "Legacy Group With Empty ID",
-        "Legacy Other Text",
-    ]
-    assert one.group_entries == [
         (202, '示例, "Group" & Friends'),
         (203, "Same Fixture Group"),
         (204, "Same Fixture Group"),
     ]
-    assert two.groups == ["Same Fixture Group"]
-    assert two.group_entries == [(203, "Same Fixture Group")]
+    assert two.groups == [(203, "Same Fixture Group")]
     assert empty.groups == []
-    assert empty.group_entries == []
     assert not hasattr(absent, "groups")
-    assert getattr(absent, "group_entries", []) == []
     assert one.members == [(701, "Fixture Member")]
 
 

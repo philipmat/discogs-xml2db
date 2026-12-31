@@ -20,6 +20,8 @@ It provides a significant speedup over the python version:
 - parsing all four discogs dumps, both *.xml* and *.xml.gz*;
 - exporting to csv and compressed csv. Produces the exact same
   files that the Python version does;
+- exporting the groups an artist belongs to as `artist_group.csv`, with columns
+  `artist_id`, `group_id`, and `group_name`; groups without an integer id or a name are skipped;
 - displaying progress of import/export process;
 - "dry runs": only parsing the files and displaying counts,
   not producing any csv files;

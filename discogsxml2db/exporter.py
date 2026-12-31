@@ -186,7 +186,7 @@ class ArtistExporter(EntityCsvExporter):
             ("artist_namevariation", _write_rows, ["namevariations"]),
             ("artist_url", _write_rows, ["urls"]),
             ("artist_image", _write_fields_rows, ["images", image_fields]),
-            ("artist_group", _write_fields_rows, ["group_entries", ["id", "name"]]),
+            ("artist_group", _write_fields_rows, ["groups", ["id", "name"]]),
             ("group_member", self.write_group_members, None),
         )
 

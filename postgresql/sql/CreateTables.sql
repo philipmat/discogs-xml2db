@@ -189,14 +189,16 @@ CREATE TABLE release_track_artist (
     track_id        text,
     release_id      integer NOT NULL,
     track_sequence  text,
-    artist_id       integer NOT NULL,
+    artist_id       integer,
     artist_name     text,
     extra           boolean NOT NULL,
     anv             text,
     position        integer,
     join_string     text,
     role            text,
-    tracks          text
+    tracks          text,
+    -- Same as release_artist: unlinked extra credits have no artist ID.
+    CHECK (artist_id IS NOT NULL OR extra)
 );
 
 CREATE TABLE release_identifier (

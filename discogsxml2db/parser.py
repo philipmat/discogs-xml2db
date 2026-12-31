@@ -121,6 +121,7 @@ class DiscogsArtistParser(DiscogsDumpEntityParser):
             if child.tag == "name":
                 yield int(child.get("id")), child.text.strip()
 
+    # <groups><name id="26">some name</name>...
     def element_groups(self, element: etree._Element) -> Iterator[ArtistGroup]:
         for child in element.iterchildren("name"):
             name = gettext_stripped(child)
@@ -147,8 +148,7 @@ class DiscogsArtistParser(DiscogsDumpEntityParser):
             elif t in ("aliases", "namevariations", "urls"):
                 setattr(artist, t, list(self.children_text(e)))
             elif t == "groups":
-                artist.groups = list(self.children_text(e))
-                artist.group_entries = list(self.element_groups(e))
+                setattr(artist, t, list(self.element_groups(e)))
             elif t in ("images",):
                 setattr(artist, t, list(self.element_attributes(e, ImageInfo)))
             elif t == "members":
@@ -268,7 +268,10 @@ class DiscogsReleaseParser(DiscogsDumpEntityParser):
             for e in child.iterchildren():
                 t = e.tag
                 if t in ("id",):
-                    setattr(artist, t, int(e.text))
+                    # unlinked credits have a name, but a missing or empty id
+                    artist_id = gettext_stripped(e)
+                    if artist_id:
+                        setattr(artist, t, int(artist_id))
 
                 elif t in ("name", "anv", "join", "role", "tracks"):
                     setattr(artist, t, gettext_stripped(e))

@@ -53,6 +53,10 @@
     <Content Include="Resources\export\artist_alias.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <None Remove="Resources\export\artist_group.csv" />
+    <Content Include="Resources\export\artist_group.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <None Remove="Resources\export\artist_image.csv" />
     <Content Include="Resources\export\artist_image.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

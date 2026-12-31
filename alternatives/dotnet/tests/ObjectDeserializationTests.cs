@@ -73,6 +73,68 @@ public class ObjectDeserializationTests
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData("<id/>")]
+    [InlineData("<id></id>")]
+    public void Release_Export_UnlinkedExtraCredits_HaveEmptyArtistId(string id)
+    {
+        // Given
+        string credit = $"<extraartists><artist>{id}<name>Unlinked</name><role>Written-By</role></artist></extraartists>";
+        string xml = $"<release id=\"1\">{credit}<tracklist><track><title>T</title>{credit}</track></tracklist></release>";
+        using XmlReader reader = XmlReader.Create(new StringReader(xml));
+        reader.MoveToContent();
+        Release release = new();
+
+        // When
+        release.Populate(reader);
+        Dictionary<string, string> rows = release.Export().ToDictionary(r => r.StreamName, r => r.RowValues.ToCsv());
+
+        // Then
+        rows["release_artist"].Should().Be("1,,Unlinked,1,,1,,Written-By,");
+        rows["release_track_artist"].Should().Be("1,1,1.1,,Unlinked,1,,1,,Written-By,");
+    }
+
+    [Fact]
+    public void Artist_Export_Groups_SkipsEntriesWithoutUsableIdOrName()
+    {
+        // Given
+        const string xml = """
+            <artist>
+                <id>101</id><name>Artist</name>
+                <groups>
+                    <name id="202">  示例, "Group" &amp; Friends  </name>
+                    <name id="203">Same Name</name>
+                    <name id="204">Same Name</name>
+                    <name>No Id</name>
+                    <name id="">Empty Id</name>
+                    <name id="not-an-id">Invalid Id</name>
+                    <name id="205">  </name>
+                    <name id="206"/>
+                </groups>
+            </artist>
+            """;
+        Artist artist = new();
+        using XmlReader reader = XmlReader.Create(new StringReader(xml));
+        reader.MoveToContent();
+        artist.Populate(reader);
+
+        // When
+        List<string[]> rows = artist.Export()
+            .Where(r => r.StreamName == "artist_group")
+            .Select(r => r.RowValues)
+            .ToList();
+
+        // Then
+        string[][] expected =
+        [
+            ["101", "202", "示例, \"Group\" & Friends"],
+            ["101", "203", "Same Name"],
+            ["101", "204", "Same Name"],
+        ];
+        rows.Should().BeEquivalentTo(expected, options => options.WithStrictOrdering());
+    }
+
+    [Theory]
     [InlineData("<artist><name></name><id>66827</id></artist>")]
     [InlineData("<artist><id>66827</id><name></name></artist>")]
     public void Artist_66827_Populate_EmptyName_UsesIdFallback(string xml)

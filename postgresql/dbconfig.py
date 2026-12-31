@@ -61,6 +61,7 @@ columns = {
         "artist_alias": "artist_id alias_name",
         "artist_namevariation": "artist_id name",
         "artist_url": "artist_id url",
+        "artist_group": "artist_id group_id group_name",
         "group_member": "group_artist_id member_artist_id member_name",
         "artist_image": "artist_id type width height",
         "master": "id title year main_release data_quality",

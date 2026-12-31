@@ -53,32 +53,44 @@ might work with earlier versions, but no guarantees.
 Importing to some databases may require additional dependencies,
 see the documentation for your target database below.
 
-It's best that a [Python virtual environment](https://docs.python.org/3/library/venv.html)
-is created to install the required modules in a safe
-location, which does not require elevated security permissions:
+From the repository root, choose one of the following ways to set up an isolated environment.
+
+#### With uv (recommended)
+
+[uv](https://docs.astral.sh/uv/getting-started/installation/) can install Python if needed.
+Choose a version with `--python`. The example uses Python 3.12. The `--seed` flag includes
+pip for the database-specific install commands below.
 
 ```sh
-# Create a virtual environment and activate it
-$ python3 -m venv .discogsenv
-
-# Activate virtual environment
-# On Linux/macOS:
-$ source .discogsenv/bin/activate
-# on Windows, in Powershell
-$ .discogsenv\Scripts\Activate.ps1
-
-# Install requirements:
-(.discogsenv) $ pip3 install -r requirements.txt
+uv venv --python 3.12 --seed .discogsenv
+source .discogsenv/bin/activate
+uv pip install -r requirements.txt
 ```
 
-Installation instruction for other platforms can be found in the [pip documentation](https://pip.pypa.io/en/stable/installing/).
+#### With Python and pip
+
+If you already have Python installed, use the standard library's `venv` module.
+
+```sh
+python3 -m venv .discogsenv
+source .discogsenv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+For either method, replace the `source` command with `.\.discogsenv\Scripts\Activate.ps1`
+in Windows PowerShell. On Windows, use `py` in place of `python3` if needed.
+Keep the environment active for the following steps. Run `python run.py --help` to check the installation.
 
 ### Downloading discogs dumps
 
 Download the latest dump files from discogs manually from [discogs](https://data.discogs.com/)
 or run `get_latest_dumps.sh`.
 
-To check the files' integrity, download the appropriate checksum file from
+The script verifies each selected file against the matching Discogs SHA-256 checksum
+using `sha256sum` or `shasum`. It exits with an error if verification fails.
+Run `get_latest_dumps.sh --test` to preview the downloads without fetching checksums or dumps.
+
+For manual downloads, get the appropriate checksum file from
 [https://data.discogs.com/](https://data.discogs.com/),
 place it in the same directory as the dumps and compare the checksums.
 
@@ -126,6 +138,14 @@ There are two run modes:
 - `--limit=<lines>`: Limits export to some number of entities
 - `--apicounts`: Makes the progress report more accurate by getting total amounts from Discogs API.
 - `--output` : the folder where to store the csv files; default it current directory
+
+The Python artist export also writes `artist_group.csv` (`artist_group.csv.bz2` with `--bz2`), with columns
+`artist_id`, `group_id`, and `group_name`. Only entries with a nonempty name and an integer ID are exported as
+relationships; entries that lack a usable ID or name are skipped. The existing `group_member.csv` export is unchanged.
+
+For an existing database, run just the `CREATE TABLE artist_group` statement from your database's
+`CreateTables.sql` before importing the new CSV files. For fresh databases, the setup steps below
+already create the table. A group ID may refer to an artist outside a partial dump.
 
 The exporter provides progress information in real time:
 
@@ -213,7 +233,7 @@ $ sudo apt-get install libpq-dev
 
 # install the PostgreSQL package for python
 # ensure the virtual environment has been activated
-(.discogsenv) $ pip3 install -r postgresql/requirements.txt
+(.discogsenv) $ python -m pip install -r postgresql/requirements.txt
 
 # Configure PostgreSQL username, password, database, ...
 $ nano postgresql/postgresql.conf

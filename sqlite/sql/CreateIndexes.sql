@@ -2,6 +2,8 @@
 CREATE INDEX artist_url_idx_artist ON artist_url (artist_id);
 CREATE INDEX artist_namevariation_idx_artist ON artist_namevariation (artist_id);
 CREATE INDEX artist_alias_idx_artist ON artist_alias (artist_id);
+CREATE INDEX artist_group_idx_artist ON artist_group (artist_id);
+CREATE INDEX artist_group_idx_group ON artist_group (group_id);
 CREATE INDEX group_member_idx_group ON group_member (group_artist_id);
 CREATE INDEX group_member_idx_member ON group_member (member_artist_id);
 

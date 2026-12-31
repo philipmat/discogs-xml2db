@@ -1,4 +1,5 @@
 --- artist
+DROP TABLE IF EXISTS artist_group;
 DROP TABLE IF EXISTS artist;
 DROP TABLE IF EXISTS artist_alias;
 DROP TABLE IF EXISTS artist_image;

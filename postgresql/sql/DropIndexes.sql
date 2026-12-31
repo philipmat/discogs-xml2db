@@ -2,6 +2,8 @@
 DROP INDEX artist_url_idx_artist;
 DROP INDEX artist_namevariation_idx_artist;
 DROP INDEX artist_alias_idx_artist;
+DROP INDEX artist_group_idx_artist;
+DROP INDEX artist_group_idx_group;
 DROP INDEX group_member_idx_group;
 DROP INDEX group_member_idx_member;
 

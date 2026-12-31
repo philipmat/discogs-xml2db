@@ -186,6 +186,7 @@ class ArtistExporter(EntityCsvExporter):
             ("artist_namevariation", _write_rows, ["namevariations"]),
             ("artist_url", _write_rows, ["urls"]),
             ("artist_image", _write_fields_rows, ["images", image_fields]),
+            ("artist_group", _write_fields_rows, ["group_entries", ["id", "name"]]),
             ("group_member", self.write_group_members, None),
         )
 
@@ -315,6 +316,7 @@ csv_headers = {
         "artist_alias": "artist_id alias_name",
         "artist_namevariation": "artist_id name",
         "artist_url": "artist_id url",
+        "artist_group": "artist_id group_id group_name",
         "group_member": "group_artist_id member_artist_id member_name",
         "artist_image": "artist_id type width height",
         "master": "id title year main_release data_quality",

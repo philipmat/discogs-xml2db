@@ -3,6 +3,7 @@ ALTER TABLE artist_url DROP CONSTRAINT IF EXISTS artist_url_fk_artist;
 ALTER TABLE artist_namevariation DROP CONSTRAINT IF EXISTS artist_namevariation_fk_artist;
 ALTER TABLE artist_alias DROP CONSTRAINT IF EXISTS artist_alias_fk_artist;
 ALTER TABLE artist_alias DROP CONSTRAINT IF EXISTS artist_alias_fk_alias_artist;
+ALTER TABLE artist_group DROP CONSTRAINT IF EXISTS artist_group_fk_artist;
 ALTER TABLE group_member DROP CONSTRAINT IF EXISTS group_member_fk_group;
 
 

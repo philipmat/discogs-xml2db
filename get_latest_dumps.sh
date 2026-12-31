@@ -6,10 +6,13 @@ ACCEPT="Accept-Encoding: gzip, deflate"
 D_YEAR=$(date +"%Y")
 D_URL_LIST="https://data.discogs.com/?prefix=data%2F${D_YEAR}%2F"
 D_URL_DIR="https://data.discogs.com/?download=data%2F${D_YEAR}%2F"
-D_TMP=/tmp/discogs.urls
-D_TMP_SIZES=/tmp/discogs.sizes
-D_TMP_LIST=/tmp/discogs.list
-D_TMP_LOG=/tmp/discogs.log
+D_WORK=$(mktemp -d "${TMPDIR:-/tmp}/discogs.XXXXXXXX") || exit 1
+trap 'rm -rf "$D_WORK"' 0
+trap 'exit 1' HUP INT TERM
+D_TMP=$D_WORK/urls
+D_TMP_SIZES=$D_WORK/sizes
+D_TMP_LIST=$D_WORK/list
+D_TMP_LOG=$D_WORK/log
 TAB=$(printf '\t')
 D_PATTERN="discogs_[0-9]{8}_(artists|labels|masters|releases)\.xml\.gz"
 
@@ -92,5 +95,39 @@ if [ -n "$TEST" ]; then
 		printf '  %10s  %s%s\n' "$size" "$D_URL_DIR" "$f"
 	done < "$D_TMP_SIZES"
 else
-	$WGET -c --user-agent="$USER_AGENT" --header="$ACCEPT" --no-clobber --content-disposition --input-file="$D_TMP" -P "$DOWNLOAD_DIR" $WGET_THREADS $WGET_RETRY $WGET_PROGRESS
+	if command -v sha256sum >/dev/null 2>&1; then
+		CHECK="sha256sum -c"
+	elif command -v shasum >/dev/null 2>&1; then
+		CHECK="shasum -a 256 -c"
+	else
+		echo "Install sha256sum or shasum to verify the dumps." >&2
+		exit 1
+	fi
+
+	# A new month's listing may still include files from the previous dump.
+	# Fetch each manifest once and check only the exact filenames selected above.
+	while IFS="$TAB" read -r f size; do
+		manifest=${f%_*}_CHECKSUM.txt
+		if [ ! -f "$D_WORK/$manifest" ]; then
+			# The retry options are a list of flags.
+			# shellcheck disable=SC2086
+			$WGET --user-agent="$USER_AGENT" $WGET_RETRY -O "$D_WORK/$manifest" "$D_URL_DIR$manifest" || exit 1
+		fi
+		awk -v file="$f" '
+			($2 == file || $2 == "*" file) && length($1) == 64 && $1 ~ /^[[:xdigit:]]+$/ {
+				print $1 "  " file
+				found++
+			}
+			END { exit (found != 1) }
+		' "$D_WORK/$manifest" >> "$D_WORK/checks" || {
+			echo "Expected one SHA-256 checksum for $f in $manifest." >&2
+			exit 1
+		}
+	done < "$D_TMP_SIZES"
+
+	# Split the wget/wget2 option lists into individual flags.
+	# shellcheck disable=SC2086
+	$WGET -c --user-agent="$USER_AGENT" --header="$ACCEPT" --no-clobber --content-disposition \
+		--input-file="$D_TMP" -P "$DOWNLOAD_DIR" $WGET_THREADS $WGET_RETRY $WGET_PROGRESS || exit 1
+	(CDPATH='' cd "$DOWNLOAD_DIR" && $CHECK -) < "$D_WORK/checks"
 fi

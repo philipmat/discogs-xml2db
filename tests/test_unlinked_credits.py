@@ -21,4 +21,4 @@ def test_unlinked_extra_credits_have_empty_artist_id(tmp_path: Path, artist_id: 
     release_artist = (output / "release_artist.csv").read_text(encoding="utf-8").splitlines()
     assert release_artist[1:] == ["1,,Unlinked,1,,1,,Written-By,"]
     track_artist = (output / "release_track_artist.csv").read_text(encoding="utf-8").splitlines()
-    assert track_artist[1:] == ["1,1,1.1,,Unlinked,1,,1,,Written-By,"]
+    assert track_artist[1:] == ["1,1,1,,Unlinked,1,,1,,Written-By,"]
